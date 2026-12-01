@@ -57,4 +57,4 @@ The shared Razor layout is represented by the React layout and source-compatible
 
 ## Verification statement
 
-This is a **repository-level implementation review**, not a live acceptance run. The final commit will be read back from GitHub. No percentage parity claim is made until a configured build and browser/service walkthrough pass.
+This is a **repository-level implementation review**, not a live acceptance run. The implementation commit was read back from GitHub. No percentage parity claim is made until a configured build and browser/service walkthrough pass.
