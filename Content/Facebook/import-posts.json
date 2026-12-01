@@ -1,0 +1,75 @@
+[
+  {
+    "id": "fb-post-located-2026-04-08",
+    "authorName": "Raelene Wooden",
+    "authorFacebookId": null,
+    "text": "Where are you located? Chime in below",
+    "postedAt": "2026-04-08T00:00:00+00:00",
+    "comments": [
+      {
+        "authorName": "Joe Rubinchak",
+        "authorFacebookId": "fb-joe-rubinchak",
+        "text": "Big sky! Conditions are fantastic out here! It's gonna be much colder today so probably won't get much of the afternoon slush ..."
+      }
+    ]
+  },
+  {
+    "id": "fb-post-intro-cheryl-murphy-2025-12-06",
+    "authorName": "Cheryl Murphy",
+    "authorFacebookId": "fb-cheryl-murphy",
+    "text": "Travel nurse, 50 in Reno for the winter. Ski mostly blacks and blues / trying to get better in trees. Expert level apres. Looking for friends and open to more (if we click). Looking to plan a mammoth trip or 2 and ski the hell out of Tahoe while I'm here. Also love to hike and have a small RV to take on adventures.",
+    "postedAt": "2025-12-06T00:00:00+00:00",
+    "comments": []
+  },
+  {
+    "id": "fb-post-transient-laurie-singer-2026-05-15",
+    "authorName": "Laurie Singer",
+    "authorFacebookId": "fb-laurie-singer",
+    "text": "A great 2 days back in CO. Gravel yesterday A-Basin today. As ski season ends reach out if you want to ride, paddle, hike or just hangout",
+    "postedAt": "2026-05-15T21:55:00+00:00",
+    "comments": []
+  },
+  {
+    "id": "fb-post-spiritual-beliefs-2025-12-20",
+    "authorName": "Raelene Wooden",
+    "authorFacebookId": null,
+    "text": "Spiritual beliefs. Share if you are looking for alignment (FYI isn't a religion bashing opportunity)",
+    "postedAt": "2025-12-20T00:00:00+00:00",
+    "responseCount": 28,
+    "comments": [
+      {
+        "authorName": "James Backman",
+        "authorFacebookId": "fb-james-backman",
+        "text": "I am looking for alignment, in one who has done, and is willing to do, her own personal work. Spirituality for me is grounded in accountability, kindness, and growth."
+      },
+      {
+        "authorName": "Morgan Lee",
+        "authorFacebookId": "fb-morgan-lee",
+        "text": "Following"
+      },
+      {
+        "authorName": "Alex Rivera",
+        "authorFacebookId": "fb-alex-rivera",
+        "text": "Agnostic but very values-driven. I care more about compassion, curiosity, honesty, and how someone treats people than labels."
+      },
+      {
+        "authorName": "Tina Park",
+        "authorFacebookId": "fb-tina-park",
+        "text": "same"
+      },
+      {
+        "authorName": "Rebecca Stone",
+        "authorFacebookId": "fb-rebecca-stone",
+        "text": "Christian-ish, open minded, not into judging people. I like someone who respects faith but also respects differences."
+      }
+    ]
+  },
+  {
+    "id": "fb-post-intro-photo-dennis-mckeon-2026-04-12",
+    "authorName": "Dennis McKeon",
+    "authorFacebookId": "fb-dennis-mckeon",
+    "text": "Hi all! I just wanted to introduce myself and share a photo I took",
+    "postedAt": "2026-04-12T00:00:00+00:00",
+    "comments": []
+  }
+]

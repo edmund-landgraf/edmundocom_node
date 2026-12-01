@@ -30,6 +30,7 @@ model MediaItem {
   thumbnailUrl String?
   mimeType     String?
   productUrl   String?
+  sortOrder    Int      @default(0)
   published    Boolean  @default(false)
   createdAt    DateTime @default(now())
 
@@ -56,4 +57,34 @@ model ContactMessage {
   handled   Boolean  @default(false)
 
   @@index([createdAt])
+}
+
+model FacebookImportPost {
+  id              String   @id @default(cuid())
+  sourceId        String   @unique
+  authorName      String
+  authorFacebookId String?
+  text            String   @db.Text
+  postedAt        DateTime?
+  responseCount   Int?
+  comments        Json     @default("[]")
+  createdAt       DateTime @default(now())
+
+  @@index([postedAt])
+}
+
+model FacebookMember {
+  id                String   @id @default(cuid())
+  memberName        String
+  facebookId        String?  @unique
+  homeLocation      String?
+  homeMountains     Json     @default("[]")
+  skills            Json     @default("[]")
+  interests         Json     @default("[]")
+  beliefs           Json     @default("[]")
+  sourcePostId      String?
+  sourceCommentText String?  @db.Text
+  updatedAt         DateTime @updatedAt
+
+  @@index([memberName])
 }

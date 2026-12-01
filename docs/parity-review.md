@@ -1,80 +1,60 @@
-# edmundo.com C# to Node parity review
+# C# to TypeScript migration parity and verification
 
-**Review date:** 2026-12-01  
 **Source:** [edmundocom2](https://github.com/edmund-landgraf/edmundocom2)  
 **Target:** [edmundocom_node](https://github.com/edmund-landgraf/edmundocom_node)  
-**Target revision reviewed:** `65f28375f82c5b7e48c57c841f026f6ad2b82d8e` plus the subsequent CSS commit `e8aeab5`
+**Status:** broad implementation pass checked in; runtime parity is not yet verified.
 
-## Result
+## Page-by-page route map
 
-The migration is **not yet confirmed at 80–90% functional parity**. Route and public-copy coverage is high, but admin, media, import, and delivery workflows are incomplete. By route presence alone, all nine public routes and five admin routes are represented. By source behavior, several high-value routes remain placeholders or only partly work. A reasonable code-review estimate is **about 55–65% overall feature parity**, not a measured runtime score.
-
-This was a **static source comparison**. I could not clone either repository or run `npm install`, a build, browser navigation, or end-to-end checks: GitHub clone access failed in the environment. The source and target app were not available as live URLs to this review. This report does not claim live execution or visual verification.
-
-## Page-by-page walk-through
-
-| Source page / behavior | Target route | Code review result |
+| Original page | New page / route | Implementation status |
 |---|---|---|
-| Home | `/` | Present. Text/sections restored to source copy: hero, three feature cards, and personal/business split. |
-| About | `/About` | Present and source copy recreated. |
-| Portfolio | `/Portfolio` | Present and source copy recreated. `/Projects` is also an alias. |
-| Activities | `/Activities` | Present and source copy recreated. |
-| Trips | `/Trips` | Present and source copy recreated. |
-| Blog listing | `/Blog` | Present, but listing copy is not an exact port. Database-backed public post listing exists. |
-| Blog post | `/Blog/:slug` | Present, but Markdown rendering is incomplete in the React view: paragraphs, headings, and simple lists are handled; source Markdown behavior is broader. |
-| Photos & Videos | `/PhotosVideos` | Present, but the original seven shared media files are absent from the target repo. The route will show an empty state unless media rows/files are added. |
-| Links | `/Links` | Present with the source's four default links; database link results can replace defaults. |
-| Contact | `/Contact` | Form and Zod validation exist. SMTP sending is present behind configuration, but delivery is not tested. Captcha/session behavior is not equivalent to the original's randomized session-bound challenge. |
-| Admin sign-in | `/Admin/Login` | UI and API endpoint exist. Authentication uses a shared token/cookie scaffold and needs security hardening and verification. |
-| Admin home | `/Admin` | Navigation cards for Blog, Photos, and Facebook Import are present. Route itself is not protected by the SPA and should be guarded. |
-| Blog admin list | `/Admin/Blog` | UI/API scaffold exists. Draft status is displayed incorrectly as Published; verify authorization from browser/client use. |
-| Blog create/edit | `/Admin/Blog/New`, `/Admin/Blog/Edit/:slug` | Create endpoint exists, but the edit route does not load an existing post and submits through a form incompatible with the JSON API. Drafts cannot currently be reliably edited. |
-| Photos admin | `/Admin/Photos` | UI and list/remove endpoints exist. Google OAuth, Picker session creation, selection polling, download, import, and source metadata handling are not implemented; API returns 501 for these actions. |
-| Facebook import | `/Admin/FacebookImport` | Screen is a stub. Source post/comment schemas, classifier/parser, pagination results, captured member table, and persistent member records are not ported. |
+| Home | `/` | React page with the original home copy and section structure. |
+| About | `/About` | React page with source copy. |
+| Portfolio | `/Portfolio` | React page with source copy; `/Projects` alias retained. |
+| Activities | `/Activities` | React page with source copy. |
+| Trips | `/Trips` | React page with source copy. |
+| Blog listing | `/Blog` | Prisma-backed listing of published posts. |
+| Blog post | `/Blog/:slug` | Prisma-backed post view; Markdown HTML is sanitized server-side. |
+| Photos & Videos | `/PhotosVideos` | Ordered public media gallery; source media metadata seeds into PostgreSQL. |
+| Links | `/Links` | Source links plus database records. |
+| Contact | `/Contact` | Server-issued random captcha, honeypot, Zod validation, SMTP/Graph delivery. |
+| Admin login | `/Admin/Login` | Username plus scrypt password hash; signed expiring HttpOnly cookie. |
+| Admin home | `/Admin` | Guarded page linking to blog, photo, and Facebook tools; includes sign out. |
+| Admin blog list | `/Admin/Blog` | Guarded list, including draft/published status. |
+| Blog create | `/Admin/Blog/New` | Guarded editor saves a new post. |
+| Blog edit | `/Admin/Blog/Edit/:slug` or `/Admin/Blog/Edit?slug=...` | Loads existing post; supports edits and draft/publish state. |
+| Admin Facebook import | `/Admin/FacebookImport` | Guarded import/process page with batch results and member summaries. |
+| Admin photo manager | `/Admin/Photos` | Guarded Google Photos connection, picker, import, media list and remove. |
+| Admin logout | `/Admin/Logout` | Clears the session cookie and returns to login. |
+| Photos OAuth callback page | `/Admin/Photos/OAuthCallback` | React return page; configured Google redirect uses the secure server callback endpoint. |
+| Error | `/Error` | Safe production error page with no exception details. |
+| Not found | React Router catch-all | Friendly not-found page. |
 
-## Menu and routing checks
+The shared Razor layout is represented by the React layout and source-compatible navigation: **Home, About, Projects, Activities, Trips, Blog, Media, Links, Contact**.
 
-The target menu now contains all source public menu items: **Home, About, Projects, Activities, Trips, Blog, Media, Links, Contact**. The source-compatible paths `/Portfolio` and `/PhotosVideos` are mapped, and corresponding `/Projects` and `/Media` aliases are present. The admin routes are linked from the admin home screen.
+## Features implemented in this pass
 
-Routes were checked in the committed React Router configuration. Browser clicks, direct URL refreshes, responsiveness, and server fallback behavior were not executed.
+- Protected admin APIs and pages with signed, expiring HMAC cookies. Passwords are checked using scrypt hashes; login attempts are throttled and state-changing admin requests require a matching Origin header. Security headers include a production HSTS policy and a restrictive Content Security Policy.
+- Blog post list/read/create/edit/draft/publish endpoints and an editor that loads existing post data. Rendered Markdown is sanitized.
+- Server-held one-use contact challenges with expiry and attempt limits, honeypot handling, validation, and SMTP or Microsoft Graph delivery configuration.
+- Facebook export Zod validation, bundled source posts, POST-only paginated processing, key location/skill/interest/belief extraction, and PostgreSQL member storage.
+- Google OAuth and Photos Picker sessions, state validation, paginated selection retrieval, local file downloads, publish records, removal, and Picker session cleanup.
+- PostgreSQL schema plus initial migration, idempotent seed for the source blog/links/media, and explicit build/start scripts.
+- Original CSS and favicon copied. Six original media images are included locally. The seventh image blob could not be read by the GitHub file connector, so its seeded record falls back to the original public raw GitHub URL.
 
-## Improvements and incomplete conversions
+## Still needs configuration or verification
 
-### P0 — Required to claim functional parity
+1. Set database, admin hash/session secret, Google OAuth, and email provider variables from `.env.example`. The docs include setup commands; no credentials are committed.
+2. Run Prisma generate/migrate/seed and verify the seed against a clean PostgreSQL database.
+3. Install dependencies, run typecheck/build, and start the app. I could not run these commands in this workspace because repository clone access failed.
+4. Test all routes by direct URL and menu navigation at desktop and mobile sizes.
+5. Test admin login lockout, cross-origin rejection, session expiry, blog draft/edit/publish, and sign-out.
+6. Test captcha replay/attempt handling and actual SMTP or Graph delivery.
+7. Test Google OAuth and import both a photo and a video. Picker tokens/session state are currently held in process memory and require reconnect after restart; use persistent encrypted storage for multi-instance production.
+8. Compare Facebook importer outputs against the C# importer over the full source export. The TypeScript port covers core classification/extraction rules but needs fixture-by-fixture equivalence review.
+9. Verify source media order/titles/descriptions. One image currently loads from the original public source repository until its blob can be copied locally.
+10. Add automated route/API tests, contact rate limits, and operational logging.
 
-1. **Complete Google Photos Picker integration.** Port the source OAuth state/callback, token exchange, session creation, Picker URI/autoclose behavior, session polling, paginated media retrieval, local media downloads, import/upsert, and session deletion. Store tokens/session state safely and add the callback route.
-2. **Port the Facebook importer.** Bring over the source JSON files and port its Zod schemas, prompt classifiers, comment/member extraction, permanent-info and beliefs merge rules, paginated processing, and admin results/member table.
-3. **Finish admin blog editing.** Load existing post fields by slug; submit create/update in a way the Express handler accepts; support draft status; display published/draft accurately; support delete if matching source behavior requires it.
-4. **Protect all admin pages.** The source has an AdminOnly policy. Enforce authorization for page requests as well as API requests, and use a signed, expiring, secure session rather than a directly compared static cookie token.
-5. **Restore the seven bundled public media assets.** Copy the files from `wwwroot/media/shared`, restore the matching metadata from `Content/Photos/shared-media.json`, and preserve image/video filenames and order.
+## Verification statement
 
-### P1 — Close behavioral gaps
-
-6. **Match source contact behavior.** Port its random math question bound to session state, honeypot success behavior, validation limits, and configured provider selection (Microsoft Graph or SMTP). Confirm the current form sends captcha fields that the API actually expects.
-7. **Make blog output faithful and safe.** Port source Markdown rendering/metadata behavior, preserve tags and dates, and render HTML safely with an explicit sanitization policy.
-8. **Persist Facebook member data in PostgreSQL or deliberately retain JSON compatibility.** Document how existing JSON data is imported and protect personal information in admin responses.
-9. **Restore source branding details.** Verify the exact CSS, favicon, metadata, footer, responsive breakpoints, and empty/error states. Current CSS changes approximate source palette/layout; they do not replace the full source stylesheet.
-10. **Preserve source configuration semantics.** Port blog settings (content path/recent count), email provider selection, Google OAuth client JSON configuration, and production/development behavior into environment/config files.
-
-### P2 — Operational readiness
-
-11. Add Prisma migrations, seed idempotency checks, and deployment startup guidance for PostgreSQL.
-12. Add rate limiting and CSRF protection for login/contact/admin form endpoints; use secure cookies with production-aware settings.
-13. Add structured logging, error handling, and user-facing loading/error states for API failures.
-14. Add route-level tests and integration tests for public pages, admin auth, drafts, contact delivery, media import, and Facebook import.
-15. Run the app against a configured PostgreSQL database, walk every public and admin route in a browser, and record screenshots/results. Test integrations with service credentials and test accounts.
-
-## Recommended acceptance checklist
-
-- [ ] `npm ci`, Prisma generate/migrate/seed, typecheck, and production build pass.
-- [ ] Every route in the page table loads directly and via the menu.
-- [ ] Public blog shows both original posts with source-equivalent content and formatting.
-- [ ] Admin login guards all admin screens and APIs; unauthenticated requests are denied.
-- [ ] Create, edit, draft, publish, and remove blog posts work.
-- [ ] Google Photos connection and Picker import publish local media and allow removal.
-- [ ] Facebook import processes source data and displays the same captured member details as C#.
-- [ ] All seven original shared media items render and link correctly.
-- [ ] Contact validation, randomized captcha, honeypot, and configured email delivery work.
-- [ ] Desktop and mobile pages match the original styling and navigation closely.
-
-**Parity claim:** Do not state “80–90% complete” until the P0 list and runtime acceptance checks pass.
+This is a **repository-level implementation review**, not a live acceptance run. The final commit will be read back from GitHub. No percentage parity claim is made until a configured build and browser/service walkthrough pass.
