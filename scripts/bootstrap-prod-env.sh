@@ -18,9 +18,13 @@ docker inspect "$POSTGRES_CONTAINER" >/dev/null 2>&1 || {
 if [[ ! -f .env ]]; then
   cp .env.example .env
   chmod 600 .env
-elif ! grep -Fxq 'DATABASE_URL="postgresql://postgres:postgres@localhost:5432/edmundocom?schema=public"' .env ||
-     ! grep -Fxq 'SESSION_SECRET="replace-with-at-least-32-random-bytes"' .env; then
-  echo "The existing .env is not the untouched template; refusing to overwrite it." >&2
+elif {
+  ! grep -Fxq 'DATABASE_URL="postgresql://postgres:postgres@localhost:5432/edmundocom?schema=public"' .env &&
+  ! grep -Fxq 'DATABASE_URL="postgresql://postgres:postgres@edmu-postgres:5432/edmundocom?schema=public"' .env
+} || ! grep -Fxq 'SESSION_SECRET="replace-with-at-least-32-random-bytes"' .env ||
+     ! grep -Fxq 'ADMIN_USERNAME=' .env ||
+     ! grep -Fxq 'ADMIN_PASSWORD_HASH=' .env; then
+  echo "The existing .env has non-template values; refusing to overwrite it." >&2
   exit 1
 fi
 
