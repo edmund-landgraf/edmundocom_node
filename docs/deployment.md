@@ -1,28 +1,36 @@
 # Docker deployment
 
-The production VPS already has shared external Docker networks:
+The production VPS has shared external Docker networks:
 
 - `edmu-web`: reverse proxy network, where Nginx runs.
 - `edmu-db`: database network, where PostgreSQL is reachable as `edmu-postgres`.
 
 The app Compose file joins both networks and publishes port 4000 only inside Docker. It does not replace the test app or edit the proxy configuration.
 
-## Configure the production environment
+## Bootstrap production settings once
 
-Create the server-side `.env` in the repository root. Set `DATABASE_URL` to the existing database host `edmu-postgres`, not `localhost`. Use the correct database name/user/password for the application database. URL-encode reserved characters in the password. Set a strong `SESSION_SECRET`, an admin username and scrypt password hash, and the contact/mail and OAuth values you intend to use. Never commit `.env`.
+Exit nano without saving the placeholder values if you copied `.env.example`. Then, from the repository root, run:
 
-The default media bind mount is writable by the deployment user's UID/GID. The deploy script supplies those values automatically.
+```sh
+bash scripts/bootstrap-prod-env.sh
+```
+
+The bootstrap script uses PostgreSQL's local container admin connection to create a dedicated `edmundocom` database and `edmundocom_app` role with a newly generated random password. It prompts you for an admin username and password, hashes the password inside a temporary Node container, generates a session secret, and writes the server-side `.env` with mode 600. It does not print the generated secrets. It refuses to overwrite a non-template `.env`.
+
+The public C# repo has only `google_oauth_client.example.json`; the real client file and `.env` are excluded from Git. Google OAuth credentials were not present in the server paths inspected so far. Keep those values blank until the real client ID and secret are recovered. To enable Google Photos later, add the real values to `.env` and register `https://edmundo.groupplanner.com/api/admin/photos/callback` as an authorized redirect URI in Google Cloud.
+
+SMTP or Microsoft Graph settings are also needed before contact form messages can be delivered.
 
 ## Deploy the container
 
-After pushing changes to `origin/main`, run on the VPS:
+After pushing changes to `origin/main` and bootstrapping `.env`, run on the VPS:
 
 ```sh
 cd /home/administrator/node-sites/edmundocom_node
 bash scripts/deploy-prod.sh
 ```
 
-The script requires Docker Compose, a clean Git checkout, and the server-side `.env`. It fast-forwards `main`, builds the image, starts the app container, applies Prisma migrations at startup, and waits for a database-backed container health check. The site container is named `edmundo-site` and listens on port 4000 within `edmu-web` and `edmu-db`. It does not need Node.js or PM2 installed on the VPS.
+The deploy script requires Docker Compose and a clean Git checkout. It fast-forwards `main`, builds the image, starts the app container, applies Prisma migrations at startup, and waits for a database-backed container health check. The site container is named `edmundo-site` and listens on port 4000 within `edmu-web` and `edmu-db`. It does not need Node.js or PM2 installed on the VPS.
 
 The existing Nginx configuration currently sends `edmundo.groupplanner.com` to `edmu-node-app:3000`. After the new container is healthy, change only that hostname's Nginx upstream to `edmundo-site:4000`, validate the Nginx configuration, and reload the proxy. Keep the other hostnames routed to their existing app.
 

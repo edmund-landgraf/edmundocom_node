@@ -12,4 +12,4 @@ See [docs/security-and-setup.md](docs/security-and-setup.md). Review [docs/parit
 
 ## Production
 
-The VPS uses Docker Compose and shares external networks `edmu-web` and `edmu-db` with the reverse proxy and PostgreSQL. See [docs/deployment.md](docs/deployment.md) for environment setup and deployment steps.
+The VPS uses Docker Compose and shares external networks `edmu-web` and `edmu-db` with the reverse proxy and PostgreSQL. Run `bash scripts/bootstrap-prod-env.sh` once to create the dedicated database and protected `.env`, then use `bash scripts/deploy-prod.sh` for deploys. See [docs/deployment.md](docs/deployment.md) for details.
