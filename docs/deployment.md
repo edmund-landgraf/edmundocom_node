@@ -32,7 +32,7 @@ bash scripts/deploy-prod.sh
 
 The deploy script requires Docker Compose and a clean Git checkout. It fast-forwards `main`, builds the image, starts the app container, applies Prisma migrations at startup, and waits for a database-backed container health check. The site container is named `edmundo-site` and listens on port 4000 within `edmu-web` and `edmu-db`. It does not need Node.js or PM2 installed on the VPS.
 
-The existing Nginx configuration currently sends `edmundo.groupplanner.com` to `edmu-node-app:3000`. After the new container is healthy, change only that hostname's Nginx upstream to `edmundo-site:4000`, validate the Nginx configuration, and reload the proxy. Keep the other hostnames routed to their existing app.
+The existing Nginx configuration currently sends `edmundo.groupplanner.com` to `edmu-node-app:3000`. After the new container is healthy, run `bash scripts/switch-nginx-edmundo.sh`. The script backs up the mounted config, splits only the edmundo hostname into its own virtual host, checks and reloads Nginx, verifies the public health endpoint, and restores the backup if validation fails. Other hostnames remain routed to their existing app.
 
 ## Initial data
 
