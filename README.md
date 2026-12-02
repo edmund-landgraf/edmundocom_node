@@ -9,3 +9,7 @@ Home, About, Portfolio, Activities, Trips, Blog listing/posts, Photos & Videos, 
 ## Setup
 
 See [docs/security-and-setup.md](docs/security-and-setup.md). Review [docs/parity-review.md](docs/parity-review.md) for page-by-page migration status and remaining validation.
+
+## Production
+
+The VPS uses Docker Compose and shares external networks `edmu-web` and `edmu-db` with the reverse proxy and PostgreSQL. See [docs/deployment.md](docs/deployment.md) for environment setup and deployment steps.
