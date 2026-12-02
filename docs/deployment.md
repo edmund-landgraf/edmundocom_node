@@ -15,7 +15,7 @@ Exit nano without saving the placeholder values if you copied `.env.example`. Th
 bash scripts/bootstrap-prod-env.sh
 ```
 
-The bootstrap script uses PostgreSQL's local container admin connection to create a dedicated `edmundocom` database and `edmundocom_app` role with a newly generated random password. It prompts you for an admin username and password, hashes the password inside a temporary Node container, generates a session secret, and writes the server-side `.env` with mode 600. It does not print the generated secrets. It refuses to overwrite a non-template `.env`.
+The bootstrap script uses PostgreSQL's local container admin connection to create a dedicated `edmundocom` database and `edmundocom_app` role with a newly generated random password. It prompts you for an admin username and a 1-8 character password, repeating the password prompts until both entries match. It hashes the password inside a temporary Node container, generates a session secret, and writes the server-side `.env` with mode 600. It does not print the generated secrets. It refuses to overwrite a non-template `.env`.
 
 The public C# repo has only `google_oauth_client.example.json`; the real client file and `.env` are excluded from Git. Google OAuth credentials were not present in the server paths inspected so far. Keep those values blank until the real client ID and secret are recovered. To enable Google Photos later, add the real values to `.env` and register `https://edmundo.groupplanner.com/api/admin/photos/callback` as an authorized redirect URI in Google Cloud.
 

@@ -34,15 +34,24 @@ if [[ ! "$ADMIN_USERNAME" =~ ^[A-Za-z0-9._-]{1,64}$ ]]; then
   exit 1
 fi
 
-read -r -s -p "Choose an admin password (at least 12 characters): " ADMIN_PASSWORD
-printf '\n'
-read -r -s -p "Enter it again: " ADMIN_PASSWORD_CONFIRM
-printf '\n'
-if [[ "${#ADMIN_PASSWORD}" -lt 12 || "$ADMIN_PASSWORD" != "$ADMIN_PASSWORD_CONFIRM" ]]; then
-  unset ADMIN_PASSWORD ADMIN_PASSWORD_CONFIRM
-  echo "The passwords must match and be at least 12 characters." >&2
-  exit 1
-fi
+while true; do
+  read -r -s -p "Choose an admin password (1-8 characters): " ADMIN_PASSWORD
+  printf '\n'
+  read -r -s -p "Enter it again: " ADMIN_PASSWORD_CONFIRM
+  printf '\n'
+
+  if [[ -z "$ADMIN_PASSWORD" || "${#ADMIN_PASSWORD}" -gt 8 ]]; then
+    echo "Use a password from 1 to 8 characters. Try again." >&2
+    unset ADMIN_PASSWORD ADMIN_PASSWORD_CONFIRM
+    continue
+  fi
+  if [[ "$ADMIN_PASSWORD" != "$ADMIN_PASSWORD_CONFIRM" ]]; then
+    echo "The passwords do not match. Try again." >&2
+    unset ADMIN_PASSWORD ADMIN_PASSWORD_CONFIRM
+    continue
+  fi
+  break
+done
 
 echo "Generating the password hash in a temporary Node container..."
 ADMIN_PASSWORD_HASH="$(printf '%s' "$ADMIN_PASSWORD" | docker run --rm -i node:22-bookworm-slim node -e '
